@@ -8,3 +8,4 @@ Linux, AWS, Docker, Terraform, Jenkins and Kubernetes.
 ## Current Status
 - Day 1: Dockerized Nginx application completed.
 - Day 2: Docker Compose, bridge network and volume persistence tested.
+- Day 3: Kubernetes namespace, ConfigMap, Deployment and Service tested on kind with self-healing.
