@@ -1,0 +1,9 @@
+# End-to-End DevOps Project
+
+GitHub to Jenkins to Docker to Amazon ECR to Amazon EKS.
+
+## Tools
+Linux, AWS, Docker, Terraform, Jenkins and Kubernetes.
+
+## Current Status
+- Day 1: Dockerized Nginx application completed.
