@@ -42,7 +42,7 @@ pipeline {
                     REGISTRY=$(cat .registry)
                     aws eks update-kubeconfig --region $AWS_REGION --name $EKS_CLUSTER
                     kubectl apply -f kubernetes/namespace.yaml
-                    kubectl apply -f kubernetes/configmap.yaml -f kubernetes/deployment.yaml -f kubernetes/service.yaml
+                    kubectl apply -f kubernetes/configmap.yaml -f kubernetes/deployment.yaml -f kubernetes/service.yaml -f kubernetes/ingress.yaml -f kubernetes/hpa.yaml
                     kubectl set image deployment/pratik-webapp webapp=$REGISTRY/$IMAGE_NAME:$IMAGE_TAG -n devops-app
                     kubectl rollout status deployment/pratik-webapp -n devops-app
                     kubectl get pods -n devops-app
