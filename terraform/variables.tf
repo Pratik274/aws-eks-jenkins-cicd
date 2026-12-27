@@ -23,5 +23,5 @@ variable "key_name" {
 variable "jenkins_instance_type" {
   description = "EC2 instance type for Jenkins"
   type        = string
-  default     = "t3.medium"
+  default     = "m7i-flex.large"
 }
