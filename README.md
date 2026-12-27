@@ -11,3 +11,5 @@ Linux, AWS, Docker, Terraform, Jenkins and Kubernetes.
 - Day 3: Kubernetes namespace, ConfigMap, Deployment and Service tested on kind with self-healing.
 - Day 4: Terraform code for VPC, ECR, IAM role and Jenkins EC2 validated.
 - Day 5: VPC, ECR and Jenkins EC2 created on AWS with Terraform remote state in S3.
+- Day 6: Jenkins configured on EC2 with Docker, kubectl and IAM role access to ECR.
+- Day 7: Jenkins pipeline added to build Docker image and push it to ECR.

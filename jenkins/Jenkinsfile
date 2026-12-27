@@ -1,0 +1,49 @@
+pipeline {
+    agent any
+
+    environment {
+        AWS_REGION = 'ap-south-1'
+        IMAGE_NAME = 'pratik-webapp'
+        IMAGE_TAG  = "${BUILD_NUMBER}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t $IMAGE_NAME:$IMAGE_TAG ./app'
+            }
+        }
+
+        stage('Push to ECR') {
+            steps {
+                sh '''
+                    ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+                    REGISTRY="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+                    aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $REGISTRY
+                    docker tag $IMAGE_NAME:$IMAGE_TAG $REGISTRY/$IMAGE_NAME:$IMAGE_TAG
+                    docker tag $IMAGE_NAME:$IMAGE_TAG $REGISTRY/$IMAGE_NAME:latest
+                    docker push $REGISTRY/$IMAGE_NAME:$IMAGE_TAG
+                    docker push $REGISTRY/$IMAGE_NAME:latest
+                '''
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'docker rmi $IMAGE_NAME:$IMAGE_TAG || true'
+        }
+        success {
+            echo 'Pipeline successful: image pushed to ECR'
+        }
+        failure {
+            echo 'Pipeline failed: check console output'
+        }
+    }
+}
