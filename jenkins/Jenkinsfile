@@ -2,9 +2,10 @@ pipeline {
     agent any
 
     environment {
-        AWS_REGION = 'ap-south-1'
-        IMAGE_NAME = 'pratik-webapp'
-        IMAGE_TAG  = "${BUILD_NUMBER}"
+        AWS_REGION  = 'ap-south-1'
+        IMAGE_NAME  = 'pratik-webapp'
+        IMAGE_TAG   = "${BUILD_NUMBER}"
+        EKS_CLUSTER = 'devops-project-eks'
     }
 
     stages {
@@ -25,11 +26,26 @@ pipeline {
                 sh '''
                     ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
                     REGISTRY="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+                    echo "$REGISTRY" > .registry
                     aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $REGISTRY
                     docker tag $IMAGE_NAME:$IMAGE_TAG $REGISTRY/$IMAGE_NAME:$IMAGE_TAG
                     docker tag $IMAGE_NAME:$IMAGE_TAG $REGISTRY/$IMAGE_NAME:latest
                     docker push $REGISTRY/$IMAGE_NAME:$IMAGE_TAG
                     docker push $REGISTRY/$IMAGE_NAME:latest
+                '''
+            }
+        }
+
+        stage('Deploy to EKS') {
+            steps {
+                sh '''
+                    REGISTRY=$(cat .registry)
+                    aws eks update-kubeconfig --region $AWS_REGION --name $EKS_CLUSTER
+                    kubectl apply -f kubernetes/namespace.yaml
+                    kubectl apply -f kubernetes/configmap.yaml -f kubernetes/deployment.yaml -f kubernetes/service.yaml
+                    kubectl set image deployment/pratik-webapp webapp=$REGISTRY/$IMAGE_NAME:$IMAGE_TAG -n devops-app
+                    kubectl rollout status deployment/pratik-webapp -n devops-app
+                    kubectl get pods -n devops-app
                 '''
             }
         }
@@ -40,7 +56,7 @@ pipeline {
             sh 'docker rmi $IMAGE_NAME:$IMAGE_TAG || true'
         }
         success {
-            echo 'Pipeline successful: image pushed to ECR'
+            echo 'Pipeline successful: deployed to EKS'
         }
         failure {
             echo 'Pipeline failed: check console output'

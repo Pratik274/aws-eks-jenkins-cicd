@@ -14,3 +14,4 @@ Linux, AWS, Docker, Terraform, Jenkins and Kubernetes.
 - Day 6: Jenkins configured on EC2 with Docker, kubectl and IAM role access to ECR.
 - Day 7: Jenkins pipeline added to build Docker image and push it to ECR.
 - Day 8: Terraform code for NAT Gateway, EKS cluster, worker nodes and add-ons validated.
+- Day 9: EKS cluster created with Terraform and application deployed from ECR; Jenkins pipeline now deploys to EKS.
